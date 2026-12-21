@@ -59,3 +59,11 @@ npm run dev
 # Build production bundle
 npm run build
 ```
+
+## Documentation
+- [Documentation Index](docs/README.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [API Specification](docs/API.md)
+- [Changelog](docs/CHANGELOG.md)
+- [Security](docs/SECURITY.md)
+- [Roadmap](docs/ROADMAP.md)
