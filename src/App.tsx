@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   Box,
   Alert,
@@ -23,7 +24,21 @@ import {
 
 export * from './types';
 
-const App: React.FC = () => {
+type AIViewMode = 'chat' | 'swarm' | 'brain' | 'healing' | 'assistant';
+
+function pathToViewMode(pathname: string): AIViewMode {
+  const seg = pathname.replace(/^\/+/, '').split('/')[0]?.toLowerCase();
+  if (seg === 'swarm' || seg === 'brain' || seg === 'healing' || seg === 'assistant') {
+    return seg;
+  }
+  return 'chat';
+}
+
+const AppShell: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const viewMode = pathToViewMode(location.pathname);
+
   const [darkMode, setDarkMode] = useState<boolean>(false);
   // SEC-05: JWT token kept strictly in memory; purge any legacy localStorage token on startup
   const [token, setToken] = useState<string | null>(() => {
@@ -39,8 +54,11 @@ const App: React.FC = () => {
   const [pendingAttachment, setPendingAttachment] = useState<CodeContextAttachment | null>(null);
   const [multimodalAttachments, setMultimodalAttachments] = useState<MultimodalAttachment[]>([]);
   const [isRecordingVoice, setIsRecordingVoice] = useState<boolean>(false);
-  const [viewMode, setViewMode] = useState<'chat' | 'swarm' | 'brain' | 'healing' | 'assistant'>('chat');
   const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null);
+
+  const setViewMode = (next: AIViewMode) => {
+    navigate(next === 'chat' ? '/' : `/${next}`);
+  };
 
   const notify = (msg: string) => setSnackbarMessage(msg);
 
@@ -124,64 +142,75 @@ const App: React.FC = () => {
 
       <ErrorBoundary>
         <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          {viewMode === 'chat' && (
-            <ChatTab
-              darkMode={darkMode}
-              token={token}
-              username={username}
-              repositoryId="default-repo"
-              pendingAttachment={pendingAttachment}
-              setPendingAttachment={setPendingAttachment}
-              multimodalAttachments={multimodalAttachments}
-              handleAttachCodeToChat={handleAttachCodeToChat}
-              handleAttachVoiceMemo={handleAttachVoiceMemo}
-              handleAttachDiagram={handleAttachDiagram}
-              handleRemoveMultimodalAttachment={handleRemoveMultimodalAttachment}
-              isRecordingVoice={isRecordingVoice}
-              onApplyArtifactToEditor={handleApplyArtifactToEditor}
-              onCopyCode={handleCopyCode}
-              notify={notify}
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <ChatTab
+                  darkMode={darkMode}
+                  token={token}
+                  username={username}
+                  repositoryId="default-repo"
+                  pendingAttachment={pendingAttachment}
+                  setPendingAttachment={setPendingAttachment}
+                  multimodalAttachments={multimodalAttachments}
+                  handleAttachCodeToChat={handleAttachCodeToChat}
+                  handleAttachVoiceMemo={handleAttachVoiceMemo}
+                  handleAttachDiagram={handleAttachDiagram}
+                  handleRemoveMultimodalAttachment={handleRemoveMultimodalAttachment}
+                  isRecordingVoice={isRecordingVoice}
+                  onApplyArtifactToEditor={handleApplyArtifactToEditor}
+                  onCopyCode={handleCopyCode}
+                  notify={notify}
+                />
+              }
             />
-          )}
-          {viewMode === 'swarm' && (
-            <Box sx={{ flex: 1, overflowY: 'auto' }}>
-              <OenexaAgentSwarmTab
-                darkMode={darkMode}
-                token={token}
-                notify={notify}
-              />
-            </Box>
-          )}
-          {viewMode === 'brain' && (
-            <Box sx={{ flex: 1, overflowY: 'auto' }}>
-              <CoreBrainStudioTab
-                darkMode={darkMode}
-                token={token}
-                notify={notify}
-                onApplyArtifact={handleApplyArtifactToEditor}
-                onCopyCode={handleCopyCode}
-              />
-            </Box>
-          )}
-          {viewMode === 'healing' && (
-            <Box sx={{ flex: 1, overflowY: 'auto' }}>
-              <AutonomousSelfHealingTab
-                darkMode={darkMode}
-                token={token}
-                notify={notify}
-                onCopyDiff={handleCopyCode}
-              />
-            </Box>
-          )}
-          {viewMode === 'assistant' && (
-            <Box sx={{ flex: 1, overflowY: 'auto' }}>
-              <EnterpriseAssistantTab
-                darkMode={darkMode}
-                token={token}
-                notify={notify}
-              />
-            </Box>
-          )}
+            <Route path="/chat" element={<Navigate to="/" replace />} />
+            <Route
+              path="/swarm"
+              element={
+                <Box sx={{ flex: 1, overflowY: 'auto' }}>
+                  <OenexaAgentSwarmTab darkMode={darkMode} token={token} notify={notify} />
+                </Box>
+              }
+            />
+            <Route
+              path="/brain"
+              element={
+                <Box sx={{ flex: 1, overflowY: 'auto' }}>
+                  <CoreBrainStudioTab
+                    darkMode={darkMode}
+                    token={token}
+                    notify={notify}
+                    onApplyArtifact={handleApplyArtifactToEditor}
+                    onCopyCode={handleCopyCode}
+                  />
+                </Box>
+              }
+            />
+            <Route
+              path="/healing"
+              element={
+                <Box sx={{ flex: 1, overflowY: 'auto' }}>
+                  <AutonomousSelfHealingTab
+                    darkMode={darkMode}
+                    token={token}
+                    notify={notify}
+                    onCopyDiff={handleCopyCode}
+                  />
+                </Box>
+              }
+            />
+            <Route
+              path="/assistant"
+              element={
+                <Box sx={{ flex: 1, overflowY: 'auto' }}>
+                  <EnterpriseAssistantTab darkMode={darkMode} token={token} notify={notify} />
+                </Box>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </Box>
       </ErrorBoundary>
 
@@ -225,5 +254,11 @@ const App: React.FC = () => {
     </Box>
   );
 };
+
+const App: React.FC = () => (
+  <BrowserRouter>
+    <AppShell />
+  </BrowserRouter>
+);
 
 export default App;

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import React from 'react';
 import App from './App';
@@ -7,6 +7,9 @@ import App from './App';
  * Behavior-Driven Development (BDD) Test Suite: OENEXA Simple AI Chat
  */
 describe('Feature: OENEXA Simple Chat Application', () => {
+  beforeEach(() => {
+    window.history.pushState({}, '', '/');
+  });
   describe('Scenario: Initial application load and header rendering', () => {
     it('Given the user opens the application, When the header mounts, Then the platform title and local model chip should be visible', async () => {
       await act(async () => {
