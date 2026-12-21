@@ -2,7 +2,7 @@
 
 > **System:** `[AI-WEB] 💻` OENEXA AI Operating System Frontend  
 > **Repository:** `C:\workspace\oenexarepo\oenexa-ai-web` | `github.com/oenexa/oenexa-ai-web`  
-> **Paired Backend Service:** `[AI-CORE] ⚡` [`oenexa-ai-core`](../oenexa-ai-core) (`http://localhost:8080/api`)  
+> **Paired Backend Service:** `[AI-CORE] ⚡` [`oenexa-ai-core`](../../../oenexa-ai-core) (`http://localhost:8080/api`)  
 > **Frontend Stack:** React 18 | Vite 5 | TypeScript | Tailwind CSS | Material-UI 5 | Monaco Editor | Vitest (Zero Mocks)  
 > **Design Language:** OENEXA Minimalist Cockpit (Obsidian/Slate dark mode, Cyan status glows, Real scenario chat, Minimalist HUD)
 
